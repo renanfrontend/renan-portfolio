@@ -145,6 +145,20 @@ export const pt: Content = {
         "Sistema de IA multifuncional: chat com memória via Google Gemini, análise de documentos com RAG e busca semântica, e agentes autônomos orquestrados com LangGraph.",
     },
     {
+      ...projectMeta.contentforge,
+      kind: "IA · Pequenos negócios",
+      headline: "O conteúdo da semana montado em minutos.",
+      description:
+        "Estúdio de conteúdo para pequenos negócios: nicho, objetivo e tom de voz viram calendário semanal, roteiros de Reels, legendas com hashtags, Stories e prévia do post.",
+    },
+    {
+      ...projectMeta.ideaforge,
+      kind: "Produto · 3D interativo",
+      headline: "Sua ideia visualizada antes da primeira linha de código.",
+      description:
+        "Descreva a ideia e receba prévia 3D interativa do produto, funcionalidades priorizadas, stack recomendada, roadmap em fases e estimativa de investimento e prazo.",
+    },
+    {
       ...projectMeta.helios,
       kind: "Game · Simulação física",
       headline: "Puzzles que são sistemas físicos reais.",

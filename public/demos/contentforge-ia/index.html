@@ -1,0 +1,902 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<link rel="icon" href="data:," />
+<title>ContentForge IA — RA Labs</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#040a17; --bg2:#071224; --panel:#0a1830; --panel2:#0d1f3d;
+    --line:rgba(56,189,248,.16); --line2:rgba(56,189,248,.32);
+    --cyan:#00e5ff; --cyan2:#38bdf8; --ink:#eaf6ff; --muted:#9db8d6; --dim:#6f8cae;
+    --good:#34d399; --amber:#fbbf24; --pink:#f472b6;
+    --radius:18px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0; background:
+      radial-gradient(900px 520px at 85% -10%, rgba(0,229,255,.14), transparent 60%),
+      radial-gradient(700px 500px at -10% 30%, rgba(56,189,248,.10), transparent 60%),
+      linear-gradient(180deg,var(--bg),var(--bg2) 55%,var(--bg));
+    color:var(--ink); font-family:Manrope,system-ui,sans-serif; line-height:1.55;
+    padding-bottom:max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px));
+  }
+  button,select,input{min-height:40px;font:inherit}
+  button{cursor:pointer}
+  :focus-visible{outline:2px solid var(--cyan);outline-offset:2px;border-radius:8px}
+  .wrap{max-width:1180px;margin:0 auto;padding:0 20px 72px}
+
+  /* ---------- top bar ---------- */
+  .topbar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:22px 0 8px;flex-wrap:wrap}
+  .brand{display:flex;align-items:center;gap:12px}
+  .brand-mark{width:42px;height:42px;border-radius:12px;background:linear-gradient(140deg,var(--cyan),#0284c7);display:grid;place-items:center;color:#03202e;font-family:Sora,sans-serif;font-weight:800;font-size:15px;box-shadow:0 8px 24px rgba(0,229,255,.35)}
+  .brand b{font-family:Sora,sans-serif;font-size:17px;letter-spacing:.2px;display:block;line-height:1.1}
+  .brand span{font-size:12.5px;color:var(--muted)}
+  .badge{border:1px solid var(--line2);color:var(--cyan);border-radius:999px;padding:7px 14px;font-size:12.5px;font-weight:700;letter-spacing:.4px;background:rgba(0,229,255,.06)}
+
+  /* ---------- hero ---------- */
+  .hero{padding:34px 0 26px;max-width:780px}
+  .hero h1{font-family:Sora,sans-serif;font-size:clamp(32px,5.4vw,54px);line-height:1.06;margin:0 0 14px;font-weight:800;letter-spacing:-.5px}
+  .hero h1 em{font-style:normal;background:linear-gradient(92deg,var(--cyan),var(--cyan2));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .hero p{color:var(--muted);font-size:clamp(15.5px,2vw,18px);margin:0;max-width:640px}
+
+  /* ---------- layout ---------- */
+  .studio{display:grid;grid-template-columns:400px 1fr;gap:22px;align-items:start}
+  .panel{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:var(--radius);padding:22px}
+  .panel h2{font-family:Sora,sans-serif;font-size:16px;margin:0 0 4px}
+  .panel .hint{color:var(--dim);font-size:13px;margin:0 0 18px}
+  .field{margin-bottom:20px}
+  .field>label,.field>span.lbl{display:block;font-size:12.5px;font-weight:800;letter-spacing:.8px;text-transform:uppercase;color:var(--cyan2);margin-bottom:10px}
+
+  .niches{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+  .niche{display:flex;align-items:center;gap:10px;text-align:left;background:rgba(4,12,26,.55);border:1px solid var(--line);color:var(--ink);border-radius:13px;padding:11px 12px;font-weight:700;font-size:14px;transition:border-color .15s,background .15s}
+  .niche svg{width:20px;height:20px;flex:none;color:var(--cyan2)}
+  .niche:hover{border-color:var(--line2)}
+  .niche[aria-pressed="true"]{background:rgba(0,229,255,.12);border-color:var(--cyan);box-shadow:inset 0 0 0 1px var(--cyan)}
+  .niche[aria-pressed="true"] svg{color:var(--cyan)}
+
+  .seg{display:flex;flex-wrap:wrap;gap:8px}
+  .seg button{background:rgba(4,12,26,.55);border:1px solid var(--line);color:var(--muted);border-radius:999px;padding:8px 15px;font-weight:700;font-size:13.5px;transition:all .15s}
+  .seg button:hover{color:var(--ink);border-color:var(--line2)}
+  .seg button[aria-pressed="true"]{background:var(--cyan);border-color:var(--cyan);color:#03202e}
+
+  .text-input{width:100%;background:rgba(4,12,26,.6);border:1px solid var(--line);border-radius:12px;color:var(--ink);padding:11px 14px;font-weight:600}
+  .text-input::placeholder{color:var(--dim);font-weight:500}
+  .two{display:grid;grid-template-columns:1.4fr 1fr;gap:10px}
+
+  .cta-row{display:grid;grid-template-columns:1fr auto;gap:10px;margin-top:4px}
+  .btn-primary{background:linear-gradient(120deg,var(--cyan),#0ea5e9);border:none;color:#03202e;font-family:Sora,sans-serif;font-weight:800;font-size:15.5px;border-radius:14px;padding:14px 20px;box-shadow:0 10px 28px rgba(0,229,255,.30);transition:transform .12s,box-shadow .12s}
+  .btn-primary:hover{transform:translateY(-1px);box-shadow:0 14px 34px rgba(0,229,255,.40)}
+  .btn-primary:active{transform:translateY(0)}
+  .btn-ghost{background:transparent;border:1px solid var(--line2);color:var(--cyan);font-weight:800;border-radius:14px;padding:14px 16px;font-size:14px;display:inline-flex;align-items:center;gap:8px}
+  .btn-ghost:hover{background:rgba(0,229,255,.08)}
+  .btn-ghost svg{width:17px;height:17px}
+
+  /* ---------- preview phone ---------- */
+  .preview-col{position:sticky;top:18px}
+  .phone{width:min(330px,100%);margin:0 auto;background:#02060f;border:1px solid var(--line2);border-radius:38px;padding:12px;box-shadow:0 30px 70px rgba(0,0,0,.55),0 0 0 6px rgba(56,189,248,.05)}
+  .phone-screen{border-radius:28px;overflow:hidden;background:#0a1830}
+  .ig-head{display:flex;align-items:center;gap:10px;padding:13px 14px 10px}
+  .avatar{width:36px;height:36px;border-radius:50%;flex:none;display:grid;place-items:center;font-family:Sora,sans-serif;font-weight:800;font-size:13px;color:#03202e;background:linear-gradient(140deg,var(--cyan),#0284c7);box-shadow:0 0 0 2px #0a1830,0 0 0 4px var(--cyan2)}
+  .ig-head b{font-size:13.5px;display:block;line-height:1.15}
+  .ig-head span{font-size:11.5px;color:var(--muted)}
+  .ig-dots{margin-left:auto;color:var(--muted);letter-spacing:2px;font-weight:800}
+  .post-art{aspect-ratio:4/5;position:relative;display:flex;flex-direction:column;justify-content:flex-end;padding:22px;overflow:hidden}
+  .post-art::before{content:"";position:absolute;inset:0;background:var(--art,linear-gradient(160deg,#0c4a6e,#082f49 55%,#04121f))}
+  .post-art::after{content:"";position:absolute;width:340px;height:340px;border-radius:50%;right:-130px;top:-130px;background:radial-gradient(circle,rgba(0,229,255,.45),transparent 65%)}
+  .post-art .rings{position:absolute;inset:auto -70px -110px auto;width:260px;height:260px;border:1.5px solid rgba(0,229,255,.35);border-radius:50%;box-shadow:0 0 0 26px rgba(0,229,255,.06),0 0 0 56px rgba(0,229,255,.04)}
+  .post-kicker{position:relative;z-index:1;font-size:11px;font-weight:800;letter-spacing:2.2px;text-transform:uppercase;color:var(--cyan);margin-bottom:8px}
+  .post-title{position:relative;z-index:1;font-family:Sora,sans-serif;font-size:27px;font-weight:800;line-height:1.14;margin:0 0 8px;text-wrap:balance}
+  .post-sub{position:relative;z-index:1;color:#c8e6f5;font-size:13.5px;margin:0 0 16px;max-width:92%}
+  .post-cta{position:relative;z-index:1;align-self:flex-start;background:var(--cyan);color:#03202e;font-weight:800;font-size:12.5px;border-radius:999px;padding:8px 15px}
+  .ig-actions{display:flex;gap:16px;padding:12px 14px 4px;color:var(--ink)}
+  .ig-actions svg{width:23px;height:23px}
+  .ig-actions .save{margin-left:auto}
+  .ig-caption{padding:6px 14px 16px;font-size:12.8px;color:#d7e9f7}
+  .ig-caption b{color:#fff}
+  .ig-caption .tags{color:var(--cyan2)}
+  .preview-note{text-align:center;color:var(--dim);font-size:12.5px;margin:14px auto 0;max-width:330px}
+
+  /* ---------- stats ---------- */
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:26px 0 6px}
+  .stat{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:15px;padding:16px 18px}
+  .stat b{font-family:Sora,sans-serif;font-size:27px;display:block;line-height:1;color:var(--cyan)}
+  .stat span{font-size:12.5px;color:var(--muted);font-weight:600}
+
+  /* ---------- sections / tabs ---------- */
+  .section{margin-top:38px}
+  .section-head{display:flex;align-items:end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:16px}
+  .section-head h2{font-family:Sora,sans-serif;font-size:clamp(21px,3vw,27px);margin:0}
+  .section-head p{color:var(--muted);margin:4px 0 0;font-size:14.5px}
+  .tabs{display:flex;gap:8px;flex-wrap:wrap}
+  .tabs button{background:rgba(10,24,48,.7);border:1px solid var(--line);color:var(--muted);border-radius:999px;padding:9px 17px;font-weight:800;font-size:13.5px}
+  .tabs button[aria-selected="true"]{background:var(--cyan);color:#03202e;border-color:var(--cyan)}
+
+  .cal{display:grid;grid-template-columns:repeat(7,1fr);gap:10px}
+  .day{text-align:left;background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:15px;padding:14px 13px;color:var(--ink);display:flex;flex-direction:column;gap:7px;min-height:168px;transition:border-color .15s,transform .15s}
+  .day:hover{border-color:var(--line2);transform:translateY(-2px)}
+  .day.active{border-color:var(--cyan);box-shadow:inset 0 0 0 1px var(--cyan)}
+  .day .dow{font-size:11px;font-weight:800;letter-spacing:1.4px;text-transform:uppercase;color:var(--cyan2)}
+  .day .fmt{align-self:flex-start;font-size:10.5px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;border-radius:6px;padding:3px 8px;background:rgba(0,229,255,.13);color:var(--cyan)}
+  .day .fmt.reels{background:rgba(244,114,182,.16);color:#f9a8d4}
+  .day .fmt.carrossel{background:rgba(251,191,36,.15);color:#fcd34d}
+  .day .fmt.stories{background:rgba(52,211,153,.15);color:#6ee7b7}
+  .day h3{font-size:13.8px;line-height:1.35;margin:0;font-weight:700}
+  .day .meta{margin-top:auto;font-size:11.8px;color:var(--dim);font-weight:600}
+  .day.off{opacity:.42;min-height:168px;justify-content:flex-start}
+  .day.off .rest{font-size:12.5px;color:var(--muted);margin-top:6px}
+
+  .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+  .card{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:var(--radius);padding:20px;display:flex;flex-direction:column}
+  .card .tag{align-self:flex-start;font-size:10.5px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:var(--cyan);background:rgba(0,229,255,.1);border-radius:6px;padding:4px 9px;margin-bottom:12px}
+  .card h3{font-family:Sora,sans-serif;font-size:16.5px;line-height:1.35;margin:0 0 12px}
+  .card ol,.card ul{margin:0;padding-left:19px;color:var(--muted);font-size:13.8px;display:grid;gap:7px}
+  .card ol b,.card ul b{color:var(--ink)}
+  .card .caption-text{white-space:pre-line;color:#d7e9f7;font-size:13.8px;margin:0}
+  .card .caption-text .tags{color:var(--cyan2)}
+  .card-foot{margin-top:auto;padding-top:16px;display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+  .copy-btn{display:inline-flex;align-items:center;gap:7px;background:rgba(0,229,255,.1);border:1px solid var(--line2);color:var(--cyan);font-weight:800;font-size:13px;border-radius:10px;padding:9px 14px}
+  .copy-btn:hover{background:rgba(0,229,255,.18)}
+  .copy-btn svg{width:15px;height:15px}
+  .card-foot .dur{font-size:12px;color:var(--dim);font-weight:700}
+
+  .stories{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
+  .story{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:15px;padding:17px 15px}
+  .story .num{width:30px;height:30px;border-radius:50%;border:2px solid var(--cyan);display:grid;place-items:center;font-family:Sora,sans-serif;font-weight:800;font-size:13px;color:var(--cyan);margin-bottom:11px}
+  .story h3{font-size:14.5px;margin:0 0 6px;line-height:1.35}
+  .story p{font-size:12.8px;color:var(--muted);margin:0 0 10px}
+  .story .sticker{font-size:11px;font-weight:800;color:#6ee7b7;background:rgba(52,211,153,.12);border-radius:6px;padding:3px 8px;display:inline-block}
+
+  .pillars{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .pillar{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:var(--radius);padding:20px 22px}
+  .pillar h3{font-family:Sora,sans-serif;font-size:15.5px;margin:0 0 16px}
+  .bar-row{display:grid;grid-template-columns:118px 1fr 42px;align-items:center;gap:12px;margin-bottom:12px;font-size:13px;font-weight:700}
+  .bar{height:9px;border-radius:99px;background:rgba(56,189,248,.14);overflow:hidden}
+  .bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#0284c7,var(--cyan));transition:width .5s ease}
+  .bar-row span:last-child{text-align:right;color:var(--cyan);font-family:Sora,sans-serif}
+  .checklist{list-style:none;margin:0;padding:0;display:grid;gap:11px;font-size:14px;color:var(--muted)}
+  .checklist li{display:flex;gap:10px;align-items:flex-start}
+  .checklist svg{width:19px;height:19px;flex:none;color:var(--good);margin-top:1px}
+  .checklist b{color:var(--ink)}
+
+  .export-bar{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-top:34px;background:linear-gradient(120deg,rgba(0,229,255,.13),rgba(2,132,199,.08));border:1px solid var(--line2);border-radius:var(--radius);padding:22px}
+  .export-bar div{flex:1;min-width:230px}
+  .export-bar h2{font-family:Sora,sans-serif;font-size:18px;margin:0 0 3px}
+  .export-bar p{margin:0;color:var(--muted);font-size:14px}
+
+  footer{margin-top:46px;padding-top:22px;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;color:var(--dim);font-size:13px}
+  footer b{color:var(--muted)}
+
+  .toast{position:fixed;left:50%;bottom:calc(22px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));transform:translate(-50%,80px);background:#06283d;border:1px solid var(--cyan);color:var(--ink);font-weight:700;font-size:14px;border-radius:999px;padding:12px 22px;box-shadow:0 16px 40px rgba(0,0,0,.5);opacity:0;transition:all .3s ease;z-index:50;pointer-events:none;max-width:92vw;text-align:center}
+  .toast.show{transform:translate(-50%,0);opacity:1}
+
+  .fade{animation:fade .45s ease both}
+  @keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  @media (prefers-reduced-motion:reduce){.fade{animation:none}html{scroll-behavior:auto}*{transition:none!important}}
+
+  @media (max-width:1020px){
+    .studio{grid-template-columns:1fr}
+    .preview-col{position:static}
+    .cal{grid-template-columns:repeat(4,1fr)}
+    .cards{grid-template-columns:1fr 1fr}
+    .stories{grid-template-columns:repeat(3,1fr)}
+  }
+  @media (max-width:640px){
+    .wrap{padding:0 15px 60px}
+    .stats{grid-template-columns:1fr 1fr}
+    .cal{grid-template-columns:1fr 1fr}
+    .day,.day.off{min-height:150px}
+    .cards,.pillars{grid-template-columns:1fr}
+    .stories{grid-template-columns:1fr 1fr}
+    .niches{grid-template-columns:1fr 1fr}
+    .cta-row{grid-template-columns:1fr}
+    .btn-ghost{justify-content:center}
+    .two{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">RA</div>
+      <div><b>RA Labs</b><span>Portfólio de produtos digitais</span></div>
+    </div>
+    <span class="badge">Projeto de portfólio · ContentForge IA</span>
+  </header>
+
+  <section class="hero">
+    <h1>Uma semana de conteúdo pensada em <em>minutos</em>, não em horas.</h1>
+    <p>O ContentForge IA transforma o nicho do seu negócio em calendário semanal, roteiros de Reels, legendas prontas e sequência de Stories — no tom da sua marca e com o objetivo certo para cada post.</p>
+  </section>
+
+  <div class="studio">
+    <!-- ============ CONTROLS ============ -->
+    <section class="panel" aria-labelledby="cfg-title">
+      <h2 id="cfg-title">Monte o plano da semana</h2>
+      <p class="hint">Escolha o nicho e ajuste o restante. Tudo abaixo se atualiza na hora.</p>
+
+      <div class="field">
+        <span class="lbl" id="lbl-nicho">Nicho do negócio</span>
+        <div class="niches" role="group" aria-labelledby="lbl-nicho" id="niches"></div>
+      </div>
+
+      <div class="field">
+        <label for="biz-name">Nome do negócio</label>
+        <div class="two">
+          <input class="text-input" id="biz-name" type="text" maxlength="34" autocomplete="off">
+          <input class="text-input" id="biz-city" type="text" maxlength="24" placeholder="Cidade" autocomplete="off" aria-label="Cidade do negócio">
+        </div>
+      </div>
+
+      <div class="field">
+        <span class="lbl" id="lbl-obj">Objetivo da semana</span>
+        <div class="seg" role="group" aria-labelledby="lbl-obj" id="objectives"></div>
+      </div>
+
+      <div class="field">
+        <span class="lbl" id="lbl-tom">Tom de voz</span>
+        <div class="seg" role="group" aria-labelledby="lbl-tom" id="tones"></div>
+      </div>
+
+      <div class="field">
+        <span class="lbl" id="lbl-freq">Frequência de posts</span>
+        <div class="seg" role="group" aria-labelledby="lbl-freq" id="freqs"></div>
+      </div>
+
+      <div class="cta-row">
+        <button class="btn-primary" id="generate" type="button">Gerar plano da semana</button>
+        <button class="btn-ghost" id="regen" type="button" aria-label="Gerar novas variações do plano">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
+          Variações
+        </button>
+      </div>
+    </section>
+
+    <!-- ============ PREVIEW ============ -->
+    <div class="preview-col">
+      <div class="phone" aria-label="Prévia visual do post em destaque">
+        <div class="phone-screen">
+          <div class="ig-head">
+            <div class="avatar" id="pv-avatar">SC</div>
+            <div><b id="pv-handle">@sabordacasa.oficial</b><span id="pv-place">Guarulhos · São Paulo</span></div>
+            <span class="ig-dots" aria-hidden="true">···</span>
+          </div>
+          <div class="post-art" id="pv-art">
+            <div class="rings" aria-hidden="true"></div>
+            <div class="post-kicker" id="pv-kicker">Cardápio da semana</div>
+            <h3 class="post-title" id="pv-title">O prato que todo mundo pede duas vezes</h3>
+            <p class="post-sub" id="pv-sub">Feito na hora, com ingredientes frescos e aquele tempero de casa.</p>
+            <span class="post-cta" id="pv-cta">Peça pelo WhatsApp</span>
+          </div>
+          <div class="ig-actions" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
+            <svg class="save" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+          </div>
+          <p class="ig-caption"><b id="pv-cap-handle">sabordacasa.oficial</b> <span id="pv-caption"></span> <span class="tags" id="pv-tags"></span></p>
+        </div>
+      </div>
+      <p class="preview-note">Toque em qualquer dia do calendário para ver a prévia daquele post aqui.</p>
+    </div>
+  </div>
+
+  <!-- ============ STATS ============ -->
+  <div class="stats" aria-label="Resumo do plano gerado">
+    <div class="stat"><b id="st-posts">5</b><span>posts na semana</span></div>
+    <div class="stat"><b id="st-reels">2</b><span>roteiros de Reels</span></div>
+    <div class="stat"><b id="st-stories">5</b><span>Stories na sequência</span></div>
+    <div class="stat"><b id="st-time">6h</b><span>de planejamento economizadas</span></div>
+  </div>
+
+  <!-- ============ CALENDAR ============ -->
+  <section class="section" aria-labelledby="cal-title">
+    <div class="section-head">
+      <div>
+        <h2 id="cal-title">Calendário da semana</h2>
+        <p id="cal-sub">Plano para Sabor da Casa · objetivo: vender mais</p>
+      </div>
+      <div class="tabs" role="tablist" aria-label="Visões do plano">
+        <button role="tab" aria-selected="true" data-tab="calendario" type="button">Calendário</button>
+        <button role="tab" aria-selected="false" data-tab="reels" type="button">Roteiros de Reels</button>
+        <button role="tab" aria-selected="false" data-tab="legendas" type="button">Legendas</button>
+        <button role="tab" aria-selected="false" data-tab="stories" type="button">Stories</button>
+      </div>
+    </div>
+
+    <div id="view-calendario" role="tabpanel">
+      <div class="cal" id="calendar"></div>
+    </div>
+    <div id="view-reels" role="tabpanel" hidden>
+      <div class="cards" id="reels"></div>
+    </div>
+    <div id="view-legendas" role="tabpanel" hidden>
+      <div class="cards" id="captions"></div>
+    </div>
+    <div id="view-stories" role="tabpanel" hidden>
+      <div class="stories" id="stories"></div>
+    </div>
+  </section>
+
+  <!-- ============ STRATEGY ============ -->
+  <section class="section" aria-labelledby="strat-title">
+    <div class="section-head">
+      <div>
+        <h2 id="strat-title">Estratégia por trás do plano</h2>
+        <p>Equilíbrio de pilares para não virar só propaganda — e não deixar de vender.</p>
+      </div>
+    </div>
+    <div class="pillars">
+      <div class="pillar">
+        <h3>Pilares de conteúdo da semana</h3>
+        <div id="pillar-bars"></div>
+      </div>
+      <div class="pillar">
+        <h3>Checklist antes de publicar</h3>
+        <ul class="checklist" id="checklist"></ul>
+      </div>
+    </div>
+  </section>
+
+  <div class="export-bar">
+    <div>
+      <h2>Leve o plano com você</h2>
+      <p>Baixe o calendário, os roteiros e as legendas em um arquivo de texto pronto para usar.</p>
+    </div>
+    <button class="btn-primary" id="download" type="button" style="flex:none">Baixar plano (.txt)</button>
+    <button class="btn-ghost" id="copy-all" type="button">Copiar tudo</button>
+  </div>
+
+  <footer>
+    <span><b>ContentForge IA</b> — produto demonstrativo do portfólio da RA Labs.</span>
+    <span>Feito para restaurantes, salões, academias, pet shops, clínicas e lojas.</span>
+  </footer>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+  "use strict";
+
+  var ICONS = {
+    restaurante:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/></svg>',
+    salao:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="3"/><path d="M8.12 8.12 12 12"/><path d="M20 4 8.12 15.88"/><circle cx="6" cy="18" r="3"/><path d="M14.8 14.8 20 20"/></svg>',
+    academia:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.4 14.4 9.6 9.6"/><path d="M18.657 21.485a2 2 0 1 1-2.829-2.828l-1.767 1.768a2 2 0 1 1-2.829-2.829l6.364-6.364a2 2 0 1 1 2.829 2.829l1.767-1.768a2 2 0 1 1 2.829 2.829z"/><path d="m21.5 21.5-1.4-1.4"/><path d="M3.9 3.9 2.5 2.5"/><path d="M6.404 12.768a2 2 0 1 1-2.829-2.829l1.768-1.767a2 2 0 1 1-2.829-2.829l2.828-2.828a2 2 0 1 1 2.829 2.829l1.767-1.768a2 2 0 1 1 2.828 2.829z"/></svg>',
+    petshop:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="4" r="2"/><circle cx="18" cy="8" r="2"/><circle cx="20" cy="16" r="2"/><path d="M9 10a5 5 0 0 1 5 5v3.5a3.5 3.5 0 0 1-6.84 1.045Q6.52 17.48 4.46 16.84A3.5 3.5 0 0 1 5.5 10Z"/></svg>',
+    clinica:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/><path d="M3.22 12H9.5l.5-1 2 4.5 2-7 1.5 3.5h5.27"/></svg>',
+    loja:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>'
+  };
+
+  var NICHES = {
+    restaurante:{
+      label:"Restaurante", biz:"Sabor da Casa", handle:"sabordacasa.oficial", city:"Guarulhos",
+      art:"linear-gradient(160deg,#7c2d12,#431407 55%,#1c0a02)",
+      kicker:"Cardápio da semana",
+      times:["11h30","12h00","18h30","19h00","11h45","19h30","12h15"],
+      topics:[
+        {t:"O prato que todo mundo pede duas vezes",s:"Feito na hora, com ingredientes frescos e aquele tempero de casa.",pillar:"Produto"},
+        {t:"Bastidores: da feira direto para a sua mesa",s:"A gente escolhe cada ingrediente pensando no seu almoço.",pillar:"Bastidores"},
+        {t:"3 erros que deixam o almoço sem graça",s:"E como o nosso executivo resolve os três de uma vez.",pillar:"Educativo"},
+        {t:"Quem prova, volta: o que dizem os clientes",s:"Avaliações reais de quem almoça com a gente toda semana.",pillar:"Prova social"},
+        {t:"Combo da semana com preço de amigo",s:"Prato principal + suco natural + sobremesa do dia.",pillar:"Oferta"},
+        {t:"Sexta pede mesa cheia e comida boa",s:"Chama a família e deixa a cozinha por nossa conta.",pillar:"Comunidade"},
+        {t:"Almoço de domingo sem louça para lavar",s:"Reserva sua mesa e aproveita o dia com quem importa.",pillar:"Oferta"}
+      ],
+      hooks:["Você está almoçando errado e nem sabe","Esse prato some da vitrine antes das 13h","O segredo do nosso tempero em 15 segundos","Pare de pedir o mesmo de sempre"],
+      scenes:["Close no prato saindo fumegante da cozinha","Mostra o ingrediente fresco sendo preparado","Primeira garfada e reação de quem prova"],
+      captions:[
+        "Tem prato que alimenta. E tem prato que abraça. O nosso executivo de hoje é dos dois tipos: feito na hora, bem servido e com tempero de casa.\n\nPassa aqui no almoço ou pede pelo WhatsApp que a gente entrega quentinho.",
+        "A semana começou e a cozinha já está a todo vapor. Cardápio novo, ingredientes fresquinhos e aquele cuidado que você já conhece.\n\nMarca aqui quem vai almoçar com você hoje.",
+        "Sexta-feira pede comida boa e mesa cheia. Chama a família, os amigos ou o pessoal do trabalho e vem aproveitar o combo da semana.\n\nReserva pelo WhatsApp e garante sua mesa."
+      ],
+      tags:"#restaurante #almocoexecutivo #comidacaseira #delivery #gastronomia #comidadeverdade",
+      stories:[
+        {t:"Enquete do dia",p:"\"Executivo de frango ou de carne hoje?\" com foto dos dois pratos.",st:"Enquete"},
+        {t:"Bastidores da cozinha",p:"Vídeo curto do prato sendo montado, com o som da panela.",st:"Vídeo"},
+        {t:"Cardápio do dia",p:"Foto do quadro de cardápio com os preços bem visíveis.",st:"Foto"},
+        {t:"Depoimento rápido",p:"Print de avaliação 5 estrelas com agradecimento.",st:"Prova social"},
+        {t:"Últimas mesas",p:"Contagem regressiva para o fim do horário de almoço.",st:"Contagem regressiva"}
+      ]
+    },
+    salao:{
+      label:"Salão de beleza", biz:"Studio Bella Hair", handle:"studiobellahair", city:"Guarulhos",
+      art:"linear-gradient(160deg,#831843,#500724 55%,#20030f)",
+      kicker:"Agenda aberta",
+      times:["09h00","12h15","18h00","19h30","10h00","14h00","10h30"],
+      topics:[
+        {t:"Antes e depois que fala por si",s:"Transformação completa com tratamento e finalização.",pillar:"Prova social"},
+        {t:"Seu cabelo está pedindo socorro?",s:"3 sinais de que é hora de um cronograma capilar.",pillar:"Educativo"},
+        {t:"Bastidores de um dia de agenda cheia",s:"Café, conversa boa e muito cabelo bonito saindo daqui.",pillar:"Bastidores"},
+        {t:"A cor tendência da estação chegou",s:"Morena iluminada com brilho espelhado, sem danificar.",pillar:"Produto"},
+        {t:"Semana da hidratação com valor especial",s:"Vagas limitadas de terça a quinta. Garanta a sua.",pillar:"Oferta"},
+        {t:"Dúvidas que toda cliente pergunta",s:"Respondemos as 5 mais comuns sobre progressiva.",pillar:"Educativo"},
+        {t:"Sábado é dia de sair daqui renovada",s:"Últimos horários do fim de semana, chama no direct.",pillar:"Oferta"}
+      ],
+      hooks:["Seu cabelo não cresce por causa disso","Olha essa transformação em 20 segundos","O erro que está acabando com seu loiro","Você lava o cabelo do jeito errado"],
+      scenes:["Mostra o cabelo antes, sem filtro","Processo: aplicação e pausa do produto","Resultado final com movimento e brilho"],
+      captions:[
+        "Tem dia que a gente só precisa de um cabelo novo para lembrar do que é capaz. Essa transformação foi feita com tratamento completo, do lavatório à finalização.\n\nAgenda aberta para a semana — chama no direct e garante seu horário.",
+        "Cabelo bonito não é sorte, é cuidado com constância. Montamos um cronograma pensado para o seu tipo de fio, sem exagero e sem promessa milagrosa.\n\nQuer saber o que o seu cabelo precisa? Manda uma foto no direct.",
+        "Sábado chegando e a agenda quase fechando. Se você estava esperando um sinal para se cuidar, é esse.\n\nÚltimos horários disponíveis — link na bio para agendar."
+      ],
+      tags:"#salaodebeleza #cabelosaudavel #morenailuminada #cronogramacapilar #beleza #autocuidado",
+      stories:[
+        {t:"Antes e depois",p:"Sequência de 2 fotos com o resultado da cliente do dia.",st:"Foto"},
+        {t:"Enquete de cor",p:"\"Loiro dourado ou morena iluminada?\" para gerar respostas.",st:"Enquete"},
+        {t:"Horários livres",p:"Lista dos horários vagos da semana com botão de direct.",st:"Agenda"},
+        {t:"Dica rápida",p:"Vídeo de 15s ensinando a finalizar sem frizz.",st:"Vídeo"},
+        {t:"Caixinha de perguntas",p:"\"Qual sua maior dúvida sobre cabelo?\" para pauta futura.",st:"Caixa de perguntas"}
+      ]
+    },
+    academia:{
+      label:"Academia", biz:"Forja Fitness", handle:"forjafitness.oficial", city:"Guarulhos",
+      art:"linear-gradient(160deg,#14532d,#052e16 55%,#02120a)",
+      kicker:"Treino da semana",
+      times:["06h30","12h15","18h30","19h00","07h00","10h00","09h00"],
+      topics:[
+        {t:"Comece a semana vencendo a preguiça",s:"Treino de 40 minutos que cabe em qualquer rotina.",pillar:"Comunidade"},
+        {t:"Você está fazendo agachamento errado",s:"Ajuste simples que protege o joelho e ativa o glúteo.",pillar:"Educativo"},
+        {t:"História de quem perdeu 12 kg treinando aqui",s:"Sem dieta maluca: constância e acompanhamento.",pillar:"Prova social"},
+        {t:"Bastidores: 6h da manhã na Forja",s:"O time que treina antes do sol nascer.",pillar:"Bastidores"},
+        {t:"Plano trimestral com matrícula zero",s:"Só até sexta. Comece hoje, pague o primeiro mês depois.",pillar:"Oferta"},
+        {t:"3 mitos que travam seu resultado",s:"O número 2 é o que mais escutamos na recepção.",pillar:"Educativo"},
+        {t:"Desafio de 21 dias: inscrições abertas",s:"Treino, alimentação e grupo de apoio no WhatsApp.",pillar:"Oferta"}
+      ],
+      hooks:["Você treina há meses e não sai do lugar?","Esse ajuste muda seu agachamento hoje","40 minutos. É só isso que você precisa","O erro que está travando seu resultado"],
+      scenes:["Aluno executando o movimento do jeito errado (encenado)","Professor corrigindo a postura passo a passo","Execução correta com carga e confiança"],
+      captions:[
+        "Ninguém acorda motivado todo dia. Quem tem resultado é quem aparece mesmo sem vontade — e é para isso que a gente está aqui, com treino montado e professor do lado.\n\nPrimeira aula experimental gratuita. Chama no direct.",
+        "Resultado não vem de treino perfeito, vem de constância. Três vezes por semana, com acompanhamento de verdade, já muda seu corpo e sua energia.\n\nMarca aquele amigo que vive dizendo \"segunda eu começo\".",
+        "Desafio de 21 dias aberto: treino orientado, plano alimentar simples e um grupo que não te deixa desistir.\n\nVagas limitadas para acompanhar todo mundo de perto. Link na bio."
+      ],
+      tags:"#academia #treino #vidasaudavel #musculacao #foco #saudeebemestar",
+      stories:[
+        {t:"Treino do dia",p:"Foto do quadro com o WOD e horário das turmas.",st:"Foto"},
+        {t:"Enquete de treino",p:"\"Hoje é dia de perna ou de braço?\" para engajar cedo.",st:"Enquete"},
+        {t:"Dica do professor",p:"Vídeo curto corrigindo um exercício comum.",st:"Vídeo"},
+        {t:"Resultado de aluno",p:"Antes e depois com autorização e depoimento.",st:"Prova social"},
+        {t:"Contagem do desafio",p:"Contagem regressiva para o fechamento das vagas.",st:"Contagem regressiva"}
+      ]
+    },
+    petshop:{
+      label:"Pet shop", biz:"Amigo Fiel Pet", handle:"amigofiel.pet", city:"Guarulhos",
+      art:"linear-gradient(160deg,#713f12,#422006 55%,#1a0d02)",
+      kicker:"Cuidado com seu pet",
+      times:["09h30","12h00","17h30","18h30","10h00","11h00","10h30"],
+      topics:[
+        {t:"Banho tomado, cheiroso e feliz",s:"O antes e depois mais fofo que você vai ver hoje.",pillar:"Prova social"},
+        {t:"Seu pet está comendo a ração certa?",s:"Como escolher pela idade, porte e nível de energia.",pillar:"Educativo"},
+        {t:"Bastidores do banho e tosa",s:"Cuidado, paciência e muito carinho em cada etapa.",pillar:"Bastidores"},
+        {t:"Brinquedos que gastam a energia do seu cão",s:"Os favoritos dos nossos clientes de quatro patas.",pillar:"Produto"},
+        {t:"Combo banho + tosa com valor especial",s:"De segunda a quarta, com hidratação inclusa.",pillar:"Oferta"},
+        {t:"Sinais de que seu gato está estressado",s:"E o que fazer para deixar o ambiente mais calmo.",pillar:"Educativo"},
+        {t:"Sábado é dia de pet cheiroso",s:"Agenda de banho aberta, vagas limitadas.",pillar:"Oferta"}
+      ],
+      hooks:["Seu pet está te dando sinais e você não percebe","Olha esse antes e depois do banho","A ração errada pode custar caro","3 brinquedos que salvam seu sofá"],
+      scenes:["Pet chegando todo sujo da brincadeira","Banho com cuidado e secagem sem estresse","Pet pronto, cheiroso e abanando o rabo"],
+      captions:[
+        "Nada como ver um pet saindo daqui cheiroso, tranquilo e todo orgulhoso. Banho com produtos próprios para cada tipo de pelagem e uma equipe que trata seu amigo como família.\n\nAgenda aberta para a semana — chama no WhatsApp.",
+        "Escolher a ração certa faz diferença na energia, no pelo e até no humor do seu pet. A gente te ajuda a encontrar a ideal para a idade e o porte dele, sem empurrar o mais caro.\n\nPassa aqui ou pede pelo delivery.",
+        "Sábado é o dia oficial do pet cheiroso. Combo banho + tosa com hidratação inclusa e aquele lacinho de brinde que todo mundo ama.\n\nVagas limitadas — garante a do seu amigo."
+      ],
+      tags:"#petshop #banhoetosa #cachorro #gato #petlovers #cuidadopet",
+      stories:[
+        {t:"Pet do dia",p:"Foto do cliente mais fofo do banho de hoje.",st:"Foto"},
+        {t:"Enquete fofa",p:"\"Time cachorro ou time gato?\" com fotos dos dois.",st:"Enquete"},
+        {t:"Dica veterinária",p:"Vídeo curto com uma dica de cuidado semanal.",st:"Vídeo"},
+        {t:"Agenda de banho",p:"Horários livres do fim de semana.",st:"Agenda"},
+        {t:"Novidade na prateleira",p:"Mostra o brinquedo ou petisco que acabou de chegar.",st:"Novidade"}
+      ]
+    },
+    clinica:{
+      label:"Clínica", biz:"Clínica Vitalle", handle:"clinica.vitalle", city:"Guarulhos",
+      art:"linear-gradient(160deg,#155e75,#083344 55%,#03141c)",
+      kicker:"Saúde em dia",
+      times:["08h30","12h15","17h00","18h30","09h00","10h30","09h30"],
+      topics:[
+        {t:"Check-up anual: você já fez o seu?",s:"Prevenir custa menos — em dinheiro e em preocupação.",pillar:"Educativo"},
+        {t:"Conheça nossa equipe",s:"Profissionais que escutam antes de prescrever.",pillar:"Bastidores"},
+        {t:"5 sinais de que seu corpo pede atenção",s:"Cansaço constante é um deles. Veja os outros.",pillar:"Educativo"},
+        {t:"Depoimento de quem voltou a viver sem dor",s:"História real de tratamento e acompanhamento.",pillar:"Prova social"},
+        {t:"Avaliação completa com condições especiais",s:"Consulta + exames básicos em um único pacote.",pillar:"Oferta"},
+        {t:"Mitos e verdades sobre pressão alta",s:"O que a ciência diz, sem terrorismo.",pillar:"Educativo"},
+        {t:"Cuide de quem cuida de todo mundo",s:"Agende o check-up da sua mãe nesta semana.",pillar:"Comunidade"}
+      ],
+      hooks:["Você ignora esse sinal do corpo há meses","Check-up não é gasto, é investimento","Pressão alta não avisa. Veja como prevenir","Cansaço todo dia não é normal"],
+      scenes:["Profissional falando direto para a câmera","Mostra o espaço acolhedor da clínica","Paciente sendo recebido com atenção na recepção"],
+      captions:[
+        "Cuidar da saúde não precisa ser complicado nem assustador. Aqui você é ouvido com calma, entende cada exame e sai com um plano claro para os próximos meses.\n\nAgende sua avaliação pelo link da bio.",
+        "A gente adia o check-up porque \"está tudo bem\" — até não estar. Prevenção é o caminho mais barato e mais tranquilo para viver bem por muito tempo.\n\nQuando foi seu último exame completo?",
+        "Saúde também é presente. Que tal agendar o check-up de quem sempre cuidou de você? Nossa equipe recebe sua família com o mesmo carinho.\n\nChama no WhatsApp e escolha o melhor horário."
+      ],
+      tags:"#saude #checkup #prevencao #qualidadedevida #bemestar #clinica",
+      stories:[
+        {t:"Dica de saúde",p:"Um hábito simples para começar hoje, em vídeo curto.",st:"Vídeo"},
+        {t:"Enquete de hábitos",p:"\"Você bebe 2L de água por dia?\" com opções honestas.",st:"Enquete"},
+        {t:"Bastidores",p:"Mostra a sala de exames e a equipe se preparando.",st:"Bastidores"},
+        {t:"Horários da semana",p:"Agenda aberta com os horários disponíveis.",st:"Agenda"},
+        {t:"Caixinha de dúvidas",p:"\"Pergunte ao nosso clínico geral\" para gerar pauta.",st:"Caixa de perguntas"}
+      ]
+    },
+    loja:{
+      label:"Loja", biz:"Essenza Store", handle:"essenza.store", city:"Guarulhos",
+      art:"linear-gradient(160deg,#4c1d95,#2e1065 55%,#12042e)",
+      kicker:"Novidades da semana",
+      times:["10h00","12h30","18h00","19h30","11h00","14h30","11h30"],
+      topics:[
+        {t:"Chegaram as peças que você pediu",s:"Coleção nova com numeração completa, corre que voa.",pillar:"Produto"},
+        {t:"Como montar 3 looks com 1 peça",s:"Versatilidade que faz seu dinheiro render.",pillar:"Educativo"},
+        {t:"Bastidores: abrindo as caixas da coleção",s:"A emoção de ver tudo chegando, em primeira mão.",pillar:"Bastidores"},
+        {t:"Quem comprou, aprovou",s:"Clientes reais usando e contando o que acharam.",pillar:"Prova social"},
+        {t:"Semana do cliente com até 30% off",s:"Peças selecionadas, só até sábado.",pillar:"Oferta"},
+        {t:"O erro que deixa qualquer look sem graça",s:"E o truque simples para resolver em segundos.",pillar:"Educativo"},
+        {t:"Sábado de loja cheia e provador livre",s:"Vem experimentar sem pressa, café por nossa conta.",pillar:"Comunidade"}
+      ],
+      hooks:["Essa peça esgota toda vez que chega","1 peça, 3 looks. Olha isso","Você está combinando cores do jeito errado","Abri as caixas e olha o que veio"],
+      scenes:["Caixa sendo aberta com as novidades","Provador: montando os looks um a um","Cliente saindo da loja com a sacola e sorrindo"],
+      captions:[
+        "Coleção nova na loja e a gente já separou as peças que têm a sua cara. Numeração completa, tecido de qualidade e aquele caimento que valoriza.\n\nVem provar ou pede pelo WhatsApp que a gente separa para você.",
+        "Roupa boa é roupa que trabalha por você: combina com tudo, dura e te deixa confiante. É esse o critério de cada peça que entra aqui.\n\nQual look você usaria hoje? Conta nos comentários.",
+        "Semana do cliente com até 30% off em peças selecionadas. É a hora de garantir aquela peça que você está namorando há tempos.\n\nSó até sábado — depois volta ao preço normal."
+      ],
+      tags:"#loja #moda #lookdodia #novidades #promocao #estilo",
+      stories:[
+        {t:"Novidade do dia",p:"Mostra a peça que acabou de chegar, no corpo.",st:"Novidade"},
+        {t:"Enquete de look",p:"\"Look 1 ou look 2?\" com fotos no provador.",st:"Enquete"},
+        {t:"Bastidores",p:"Abrindo caixas e organizando a vitrine.",st:"Bastidores"},
+        {t:"Últimas peças",p:"Foto das peças com poucas unidades restantes.",st:"Urgência"},
+        {t:"Cliente feliz",p:"Repost de cliente usando a peça da loja.",st:"Prova social"}
+      ]
+    }
+  };
+
+  var OBJECTIVES = [
+    {id:"vender", label:"Vender mais", cta:"Chama no WhatsApp e garante o seu", verb:"vender mais"},
+    {id:"seguidores", label:"Atrair seguidores", cta:"Segue a gente para não perder a próxima", verb:"atrair seguidores"},
+    {id:"agenda", label:"Encher a agenda", cta:"Agende pelo link da bio", verb:"encher a agenda"},
+    {id:"lancamento", label:"Lançar novidade", cta:"Seja um dos primeiros a aproveitar", verb:"lançar uma novidade"}
+  ];
+  var TONES = [
+    {id:"acolhedor", label:"Acolhedor", open:"Com carinho, do nosso jeito: "},
+    {id:"direto", label:"Direto", open:"Direto ao ponto: "},
+    {id:"divertido", label:"Divertido", open:"Segura essa: "},
+    {id:"premium", label:"Premium", open:"Uma experiência pensada nos detalhes. "}
+  ];
+  var FREQS = [
+    {n:3, label:"3x por semana", days:[0,2,4]},
+    {n:5, label:"5x por semana", days:[0,1,2,3,4]},
+    {n:7, label:"Todo dia", days:[0,1,2,3,4,5,6]}
+  ];
+  var DOW = ["Segunda","Terça","Quarta","Quinta","Sexta","Sábado","Domingo"];
+  var FORMATS = ["Reels","Carrossel","Reels","Foto","Reels","Stories","Carrossel"];
+
+  var state = { niche:"restaurante", objective:"vender", tone:"acolhedor", freq:5, variation:0, activeDay:0, customBiz:false };
+
+  var $ = function(id){ return document.getElementById(id); };
+  function rot(arr, offset){ return arr.map(function(_,i){ return arr[(i+offset)%arr.length]; }); }
+  function niche(){ return NICHES[state.niche]; }
+  function objective(){ return OBJECTIVES.filter(function(o){return o.id===state.objective;})[0]; }
+  function tone(){ return TONES.filter(function(t){return t.id===state.tone;})[0]; }
+  function freq(){ return FREQS.filter(function(f){return f.n===state.freq;})[0]; }
+  function bizName(){ return ($("biz-name").value || niche().biz).trim(); }
+  function bizCity(){ return ($("biz-city").value || niche().city).trim(); }
+
+  /* ---------- build controls ---------- */
+  function buildControls(){
+    var nWrap = $("niches"); nWrap.innerHTML = "";
+    Object.keys(NICHES).forEach(function(key){
+      var b = document.createElement("button");
+      b.type = "button"; b.className = "niche";
+      b.setAttribute("aria-pressed", key===state.niche ? "true":"false");
+      b.innerHTML = ICONS[key] + "<span>"+NICHES[key].label+"</span>";
+      b.addEventListener("click", function(){
+        state.niche = key; state.variation = 0; state.activeDay = 0;
+        if(!state.customBiz){ $("biz-name").value = NICHES[key].biz; }
+        buildControls(); render(true);
+      });
+      nWrap.appendChild(b);
+    });
+    buildSeg($("objectives"), OBJECTIVES, "objective", function(o){ return o.label; });
+    buildSeg($("tones"), TONES, "tone", function(t){ return t.label; });
+    var fWrap = $("freqs"); fWrap.innerHTML = "";
+    FREQS.forEach(function(f){
+      var b = document.createElement("button");
+      b.type="button"; b.textContent = f.label;
+      b.setAttribute("aria-pressed", f.n===state.freq ? "true":"false");
+      b.addEventListener("click", function(){ state.freq=f.n; buildControls(); render(true); });
+      fWrap.appendChild(b);
+    });
+  }
+  function buildSeg(wrap, items, key, labelFn){
+    wrap.innerHTML = "";
+    items.forEach(function(item){
+      var b = document.createElement("button");
+      b.type="button"; b.textContent = labelFn(item);
+      b.setAttribute("aria-pressed", item.id===state[key] ? "true":"false");
+      b.addEventListener("click", function(){ state[key]=item.id; buildControls(); render(true); });
+      wrap.appendChild(b);
+    });
+  }
+
+  /* ---------- plan generation ---------- */
+  function plan(){
+    var n = niche(), v = state.variation;
+    var topics = rot(n.topics, v);
+    var days = DOW.map(function(dow, i){
+      var active = freq().days.indexOf(i) !== -1;
+      var idx = freq().days.indexOf(i);
+      return {
+        dow:dow, active:active,
+        format: active ? FORMATS[(idx+v)%FORMATS.length] : null,
+        topic: active ? topics[idx % topics.length] : null,
+        time: n.times[i]
+      };
+    });
+    var hooks = rot(n.hooks, v);
+    var reelCount = days.filter(function(d){ return d.active && d.format==="Reels"; }).length;
+    var reels = Array.from({length: Math.max(reelCount,1)}, function(_, i){
+      var topic = topics[(i*2)%topics.length];
+      return {
+        title: hooks[i%hooks.length],
+        topic: topic.t,
+        scenes: n.scenes,
+        screen: topic.t,
+        cta: objective().cta,
+        dur: ["22s","28s","35s"][i]
+      };
+    });
+    var captions = rot(n.captions, v).map(function(c, i){
+      var topic = topics[i%topics.length];
+      return {
+        title: topic.t,
+        text: tone().open + c.charAt(0).toLowerCase() + c.slice(1) + "\n\n" + objective().cta + ".",
+        tags: n.tags
+      };
+    });
+    var stories = rot(n.stories, v);
+    return { days:days, reels:reels, captions:captions, stories:stories };
+  }
+
+  /* ---------- render ---------- */
+  var current = null;
+  function render(animate){
+    current = plan();
+    var n = niche();
+    if(state.activeDay >= current.days.length || !current.days[state.activeDay].active){
+      state.activeDay = freq().days[0];
+    }
+    renderCalendar(animate);
+    renderReels(); renderCaptions(); renderStories();
+    renderPreview(); renderStats(); renderPillars();
+    $("cal-sub").textContent = "Plano para " + bizName() + " · objetivo: " + objective().verb + " · tom " + tone().label.toLowerCase();
+  }
+
+  function renderCalendar(animate){
+    var wrap = $("calendar"); wrap.innerHTML = "";
+    current.days.forEach(function(day, i){
+      var el;
+      if(day.active){
+        el = document.createElement("button");
+        el.type = "button";
+        el.className = "day" + (i===state.activeDay ? " active":"") + (animate ? " fade":"");
+        el.setAttribute("aria-pressed", i===state.activeDay ? "true":"false");
+        el.setAttribute("aria-label", day.dow + ": " + day.format + " — " + day.topic.t);
+        el.innerHTML =
+          '<span class="dow">'+day.dow+'</span>' +
+          '<span class="fmt '+day.format.toLowerCase()+'">'+day.format+'</span>' +
+          '<h3>'+day.topic.t+'</h3>' +
+          '<span class="meta">'+day.time+' · '+day.topic.pillar+'</span>';
+        el.addEventListener("click", function(){ state.activeDay = i; renderCalendar(false); renderPreview(); });
+      } else {
+        el = document.createElement("div");
+        el.className = "day off" + (animate ? " fade":"");
+        el.innerHTML = '<span class="dow">'+day.dow+'</span><p class="rest">Dia de descanso — só responda comentários e direct.</p>';
+      }
+      wrap.appendChild(el);
+    });
+  }
+
+  function copyBtn(label, getText){
+    var b = document.createElement("button");
+    b.type="button"; b.className="copy-btn";
+    b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>' + label;
+    b.addEventListener("click", function(){ copyText(getText(), label.replace("Copiar","").trim() + " copiado"); });
+    return b;
+  }
+
+  function reelText(r){
+    return "ROTEIRO DE REELS — " + bizName() + "\n\nGancho (0–3s): " + r.title +
+      "\n\nCena 1: " + r.scenes[0] + "\nCena 2: " + r.scenes[1] + "\nCena 3: " + r.scenes[2] +
+      "\n\nTexto na tela: " + r.screen + "\nCTA final: " + r.cta + "\nDuração sugerida: " + r.dur;
+  }
+
+  function renderReels(){
+    var wrap = $("reels"); wrap.innerHTML = "";
+    current.reels.forEach(function(r, i){
+      var card = document.createElement("article"); card.className="card fade";
+      card.innerHTML =
+        '<span class="tag">Reels '+(i+1)+' · '+r.dur+'</span>' +
+        '<h3>“'+r.title+'”</h3>' +
+        '<ol>' +
+          '<li><b>Gancho:</b> fale a frase olhando para a câmera</li>' +
+          '<li><b>Cena 1:</b> '+r.scenes[0]+'</li>' +
+          '<li><b>Cena 2:</b> '+r.scenes[1]+'</li>' +
+          '<li><b>Cena 3:</b> '+r.scenes[2]+'</li>' +
+          '<li><b>Texto na tela:</b> '+r.screen+'</li>' +
+          '<li><b>CTA:</b> '+r.cta+'</li>' +
+        '</ol>';
+      var foot = document.createElement("div"); foot.className="card-foot";
+      foot.appendChild(copyBtn("Copiar roteiro", function(){ return reelText(r); }));
+      card.appendChild(foot);
+      wrap.appendChild(card);
+    });
+  }
+
+  function renderCaptions(){
+    var wrap = $("captions"); wrap.innerHTML = "";
+    current.captions.forEach(function(c, i){
+      var card = document.createElement("article"); card.className="card fade";
+      card.innerHTML =
+        '<span class="tag">Legenda '+(i+1)+'</span>' +
+        '<h3>'+c.title+'</h3>' +
+        '<p class="caption-text">'+c.text+'\n\n<span class="tags">'+c.tags+'</span></p>';
+      var foot = document.createElement("div"); foot.className="card-foot";
+      foot.appendChild(copyBtn("Copiar legenda", function(){ return c.text + "\n\n" + c.tags; }));
+      card.appendChild(foot);
+      wrap.appendChild(card);
+    });
+  }
+
+  function renderStories(){
+    var wrap = $("stories"); wrap.innerHTML = "";
+    current.stories.forEach(function(s, i){
+      var el = document.createElement("article"); el.className="story fade";
+      el.innerHTML = '<div class="num">'+(i+1)+'</div><h3>'+s.t+'</h3><p>'+s.p+'</p><span class="sticker">'+s.st+'</span>';
+      wrap.appendChild(el);
+    });
+  }
+
+  function renderPreview(){
+    var n = niche(), day = current.days[state.activeDay];
+    var initials = bizName().split(/\s+/).slice(0,2).map(function(w){return w.charAt(0);}).join("").toUpperCase();
+    $("pv-avatar").textContent = initials || "RA";
+    $("pv-handle").textContent = "@" + n.handle;
+    $("pv-cap-handle").textContent = n.handle;
+    $("pv-place").textContent = bizCity() + " · " + day.dow + " às " + day.time;
+    $("pv-art").style.setProperty("--art", n.art);
+    $("pv-kicker").textContent = day.format + " · " + day.topic.pillar;
+    $("pv-title").textContent = day.topic.t;
+    $("pv-sub").textContent = day.topic.s;
+    $("pv-cta").textContent = objective().cta;
+    var cap = current.captions[0];
+    $("pv-caption").textContent = cap.text.split("\n")[0];
+    $("pv-tags").textContent = cap.tags.split(" ").slice(0,3).join(" ");
+  }
+
+  function renderStats(){
+    var active = current.days.filter(function(d){return d.active;});
+    $("st-posts").textContent = active.length;
+    $("st-reels").textContent = current.reels.length;
+    $("st-stories").textContent = current.stories.length;
+    $("st-time").textContent = (active.length + 1) + "h";
+  }
+
+  function renderPillars(){
+    var counts = {};
+    current.days.forEach(function(d){ if(d.active){ counts[d.topic.pillar] = (counts[d.topic.pillar]||0)+1; } });
+    var total = freq().n;
+    var order = ["Oferta","Educativo","Prova social","Bastidores","Produto","Comunidade"];
+    var wrap = $("pillar-bars"); wrap.innerHTML = "";
+    order.filter(function(p){ return counts[p]; }).forEach(function(p){
+      var pct = Math.round(counts[p]/total*100);
+      var row = document.createElement("div"); row.className="bar-row";
+      row.innerHTML = '<span>'+p+'</span><div class="bar"><i style="width:'+pct+'%"></i></div><span>'+pct+'%</span>';
+      wrap.appendChild(row);
+    });
+    var check = [
+      "<b>Foto com luz natural</b> — perto da janela, sem flash direto",
+      "<b>Primeira frase forte</b> — o gancho decide se a pessoa para de rolar",
+      "<b>CTA único</b> — um pedido por post: " + objective().cta.toLowerCase(),
+      "<b>Responder em 1 hora</b> — comentários rápidos viram conversa e venda",
+      "<b>Stories no mesmo dia</b> — reposte o conteúdo com uma enquete"
+    ];
+    $("checklist").innerHTML = check.map(function(c){
+      return '<li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><span>'+c+'</span></li>';
+    }).join("");
+  }
+
+  /* ---------- copy / export ---------- */
+  var toastTimer = null;
+  function toast(msg){
+    var t = $("toast"); t.textContent = msg; t.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ t.classList.remove("show"); }, 2400);
+  }
+  function copyText(text, msg){
+    function done(){ toast(msg || "Copiado"); }
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(done).catch(function(){ fallback(); });
+    } else { fallback(); }
+    function fallback(){
+      var ta = document.createElement("textarea");
+      ta.value = text; ta.style.position="fixed"; ta.style.opacity="0";
+      document.body.appendChild(ta); ta.select();
+      try{ document.execCommand("copy"); done(); }
+      catch(e){ toast("Não foi possível copiar automaticamente"); }
+      document.body.removeChild(ta);
+    }
+  }
+
+  function fullPlanText(){
+    var lines = [];
+    lines.push("CONTENTFORGE IA — PLANO DA SEMANA");
+    lines.push(bizName() + " (" + niche().label + ") · " + bizCity());
+    lines.push("Objetivo: " + objective().label + " · Tom: " + tone().label + " · Frequência: " + freq().label);
+    lines.push("\n== CALENDÁRIO ==");
+    current.days.forEach(function(d){
+      lines.push(d.active
+        ? d.dow + " " + d.time + " · " + d.format + " — " + d.topic.t + " (" + d.topic.pillar + ")"
+        : d.dow + " — descanso");
+    });
+    lines.push("\n== ROTEIROS DE REELS ==");
+    current.reels.forEach(function(r){ lines.push("\n" + reelText(r)); });
+    lines.push("\n== LEGENDAS ==");
+    current.captions.forEach(function(c,i){ lines.push("\nLegenda " + (i+1) + " — " + c.title + "\n" + c.text + "\n\n" + c.tags); });
+    lines.push("\n== STORIES ==");
+    current.stories.forEach(function(s,i){ lines.push((i+1) + ". " + s.t + " [" + s.st + "] — " + s.p); });
+    lines.push("\nGerado pelo ContentForge IA · RA Labs");
+    return lines.join("\n");
+  }
+
+  /* ---------- events ---------- */
+  $("generate").addEventListener("click", function(){
+    render(true);
+    toast("Plano da semana gerado para " + bizName());
+    document.getElementById("cal-title").scrollIntoView({behavior:"smooth", block:"start"});
+  });
+  $("regen").addEventListener("click", function(){
+    state.variation = (state.variation + 1) % 7;
+    render(true);
+    toast("Novas variações geradas");
+  });
+  $("biz-name").addEventListener("input", function(){ state.customBiz = true; render(false); });
+  $("biz-city").addEventListener("input", function(){ render(false); });
+  $("download").addEventListener("click", function(){
+    var blob = new Blob([fullPlanText()], {type:"text/plain;charset=utf-8"});
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "plano-contentforge-" + bizName().toLowerCase().replace(/[^a-z0-9]+/g,"-") + ".txt";
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    setTimeout(function(){ URL.revokeObjectURL(a.href); }, 2000);
+    toast("Plano baixado");
+  });
+  $("copy-all").addEventListener("click", function(){ copyText(fullPlanText(), "Plano completo copiado"); });
+
+  var tabs = document.querySelectorAll("[data-tab]");
+  tabs.forEach(function(tab){
+    tab.addEventListener("click", function(){
+      tabs.forEach(function(t){ t.setAttribute("aria-selected", t===tab ? "true":"false"); });
+      ["calendario","reels","legendas","stories"].forEach(function(name){
+        $("view-"+name).hidden = name !== tab.getAttribute("data-tab");
+      });
+    });
+  });
+
+  /* ---------- init ---------- */
+  $("biz-name").value = niche().biz;
+  $("biz-city").value = niche().city;
+  buildControls();
+  render(false);
+})();
+</script>
+</body>
+</html>
