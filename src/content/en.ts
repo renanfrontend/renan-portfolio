@@ -145,6 +145,20 @@ export const en: Content = {
         "Multi-purpose AI system: chat with memory via Google Gemini, document analysis with RAG and semantic search, and autonomous agents orchestrated with LangGraph.",
     },
     {
+      ...projectMeta.contentforge,
+      kind: "AI · Small businesses",
+      headline: "A week of content, planned in minutes.",
+      description:
+        "Content studio for small businesses: niche, goal and tone of voice become a weekly calendar, Reels scripts, captions with hashtags, Stories and a post preview.",
+    },
+    {
+      ...projectMeta.ideaforge,
+      kind: "Product · Interactive 3D",
+      headline: "Your idea visualized before the first line of code.",
+      description:
+        "Describe the idea and get an interactive 3D product preview, prioritized features, recommended stack, phased roadmap and investment and timeline estimates.",
+    },
+    {
       ...projectMeta.helios,
       kind: "Game · Physics simulation",
       headline: "Puzzles that are real physical systems.",
